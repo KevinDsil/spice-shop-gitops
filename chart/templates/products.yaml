@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: products
+spec:
+  selector:
+    matchLabels: {app: products}
+  template:
+    metadata:
+      labels: {app: products}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+        - name: products
+          image: {{ .Values.images.services }}
+          command: ["gunicorn", "-b", "0.0.0.0:8000", "products:app"]
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              value: "host=db dbname=shop user=shop"
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: db, key: password}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8000}
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: products
+spec:
+  selector: {app: products}
+  ports:
+    - port: 8000
