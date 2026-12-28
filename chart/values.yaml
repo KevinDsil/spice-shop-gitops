@@ -1,0 +1,3 @@
+images:
+  services: ghcr.io/kevindsil/spice-shop-services:latest
+  web: ghcr.io/kevindsil/spice-shop-web:latest
