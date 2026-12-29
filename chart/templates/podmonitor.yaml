@@ -1,0 +1,14 @@
+# tells Prometheus to collect /metrics from the three APIs
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: shop
+spec:
+  selector:
+    matchExpressions:
+      - {key: app, operator: In, values: [products, cart, orders]}
+  podTargetLabels: [app] # lets you group graphs by service
+  podMetricsEndpoints:
+    - portNumber: 8000
+      path: /metrics
+      interval: 15s

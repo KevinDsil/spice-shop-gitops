@@ -16,8 +16,10 @@ spec:
             existingSecret: grafana-admin # created by hand, not in Git
         prometheus:
           prometheusSpec:
-            # pick up ServiceMonitors from any release, including ours
+            # pick up monitors and alert rules from our own chart
             serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+            ruleSelectorNilUsesHelmValues: false
         # kind does not expose these, so they would only show false alarms
         kubeControllerManager: {enabled: false}
         kubeScheduler: {enabled: false}
