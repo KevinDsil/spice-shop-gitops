@@ -1,0 +1,26 @@
+# Grafana loads any ConfigMap carrying this label as a dashboard
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  spice-shop.json: |
+{{ .Files.Get "files/shop-dashboard.json" | indent 4 }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shop-alerts
+spec:
+  groups:
+    - name: shop
+      rules:
+        - alert: CheckoutErrors
+          expr: sum(rate(flask_http_request_total{app="orders", method="POST", status=~"5.."}[5m])) > 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: Checkout is returning server errors
