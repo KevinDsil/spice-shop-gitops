@@ -57,7 +57,7 @@ spec:
           command: ["gunicorn", "-b", "0.0.0.0:8000", "orders:app"]
           env:
             - name: MONGO_URL
-              value: mongodb://mongo-typo:27017
+              value: mongodb://mongo:27017
           readinessProbe:
             httpGet: {path: /healthz, port: 8000}
           livenessProbe:
