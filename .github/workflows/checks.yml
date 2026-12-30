@@ -1,0 +1,22 @@
+name: checks
+on:
+  push: {branches: [main]}
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          helm lint chart
+          helm template spice chart > rendered.yaml
+      - run: |
+          python3 -m venv /tmp/ck
+          /tmp/ck/bin/pip install checkov==3.4.14
+          # CKV_K8S_21: the shop lives in the default namespace on purpose
+          /tmp/ck/bin/checkov -f rendered.yaml --framework kubernetes \
+            --skip-check CKV_K8S_21 --compact --quiet

@@ -2,6 +2,13 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: products
+  annotations:
+    checkov.io/skip1: "CKV_K8S_14=CI sets exact image tags"
+    checkov.io/skip2: "CKV_K8S_43=Images are pinned by commit tag, not digest"
+    checkov.io/skip3: "CKV_K8S_15=Default pull policy is fine"
+    checkov.io/skip4: "CKV_K8S_22=App writes temporary files"
+    checkov.io/skip6: "CKV_K8S_40=Runs as nobody, a non-root user"
+    checkov.io/skip7: "CKV_K8S_35=libpq reads PGPASSWORD from env"
 spec:
   selector:
     matchLabels: {app: products}
@@ -9,12 +16,17 @@ spec:
     metadata:
       labels: {app: products}
     spec:
+      automountServiceAccountToken: false
       securityContext:
+        seccompProfile: {type: RuntimeDefault}
         runAsNonRoot: true
         runAsUser: 65534
       containers:
         - name: products
           image: {{ .Values.images.services }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
           command: ["gunicorn", "-b", "0.0.0.0:8000", "products:app"]
           ports:
             - containerPort: 8000
@@ -30,7 +42,7 @@ spec:
             httpGet: {path: /healthz, port: 8000}
           resources:
             requests: {cpu: 50m, memory: 96Mi}
-            limits: {memory: 256Mi}
+            limits: {cpu: 500m, memory: 256Mi}
 ---
 apiVersion: v1
 kind: Service
