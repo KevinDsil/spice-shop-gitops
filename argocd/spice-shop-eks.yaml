@@ -1,0 +1,23 @@
+# fill in with envsubst at apply time, so account details stay out of Git
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: spice-shop
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/KevinDsil/spice-shop-gitops.git
+    targetRevision: main
+    path: chart
+    helm:
+      parameters:
+        - {name: db.local, value: "false"}
+        - {name: db.host, value: "${DB_HOST}"}
+        - {name: db.sslmode, value: require}
+        - {name: db.secretArn, value: "${DB_SECRET_ARN}"}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

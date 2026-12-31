@@ -32,7 +32,7 @@ spec:
             - containerPort: 8000
           env:
             - name: DATABASE_URL
-              value: "host=db dbname=shop user=shop"
+              value: "host={{ .Values.db.host }} dbname=shop user=shop sslmode={{ .Values.db.sslmode }}"
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef: {name: db, key: password}

@@ -1,0 +1,77 @@
+{{- if not .Values.db.local }}
+# copy the RDS password from Secrets Manager into a Secret named "db"
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: aws
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: ap-southeast-2
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  secretStoreRef: {name: aws, kind: SecretStore}
+  target: {name: db}
+  data:
+    - secretKey: password
+      remoteRef:
+        key: "{{ .Values.db.secretArn }}"
+        property: password
+---
+# create and seed the products table; safe to run again
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: psql
+          image: postgres:17-alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          env:
+            - name: PGHOST
+              value: "{{ .Values.db.host }}"
+            - {name: PGUSER, value: shop}
+            - {name: PGDATABASE, value: shop}
+            - {name: PGSSLMODE, value: require}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: db, key: password}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          command: ["psql", "-v", "ON_ERROR_STOP=1", "-c"]
+          args:
+            - |
+              CREATE TABLE IF NOT EXISTS products(id SERIAL PRIMARY KEY, name TEXT NOT NULL,
+                price INT NOT NULL, stock INT NOT NULL CHECK (stock >= 0));
+              INSERT INTO products(name,price,stock)
+              SELECT * FROM (VALUES ('Saffron, 2 g',3500,25),('Green cardamom, 100 g',2200,40),
+                ('Za’atar, 200 g',1800,30),('Medjool dates, 500 g',4200,15),
+                ('Dried limes, 150 g',1400,50),('Sumac, 100 g',1200,35)) AS seed
+              WHERE NOT EXISTS (SELECT 1 FROM products);
+{{- end }}

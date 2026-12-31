@@ -1,3 +1,9 @@
 images:
   services: ghcr.io/kevindsil/spice-shop-services:5f0af8cfa49bec7c32a1ed499a0bdf46f049c69b
   web: ghcr.io/kevindsil/spice-shop-web:5f0af8cfa49bec7c32a1ed499a0bdf46f049c69b
+
+db:
+  local: true
+  host: db
+  sslmode: disable
+  secretArn: ""
