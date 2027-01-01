@@ -24,8 +24,12 @@ GitOps control repository managing Helm deployments, Argo CD synchronization, au
 - Kyverno admission enforcement was exercised on the local `kind` cluster.
 
 ## Screenshots
+<img width="1208" height="874" alt="Pasted image (3)" src="https://github.com/user-attachments/assets/a73586e8-6401-45d3-9804-33ea43f0f483" />
 
-- _Add screenshot: Argo CD application tree (`Synced` / `Healthy`)._
-- _Add screenshot: Grafana dashboard & firing `CheckoutErrors` alert._
-- _Add screenshot: Kyverno admission webhook refusal (`kubectl run bad`)._
-- _Add screenshot: EKS nodes/pods & successful order check._
+<img width="1419" height="762" alt="Pasted image (4)" src="https://github.com/user-attachments/assets/425862f7-f485-4b5f-9029-25123bee7e71" />
+
+<img width="1881" height="596" alt="Pasted image (5)" src="https://github.com/user-attachments/assets/565918b9-53df-429e-9679-8728d3276fb2" />
+
+<img width="1557" height="816" alt="Pasted image (8)" src="https://github.com/user-attachments/assets/9233ec84-fd8b-4757-9874-f16bd7120369" />
+
+<img width="1556" height="660" alt="Pasted image (10)" src="https://github.com/user-attachments/assets/81825fcb-eba7-4f08-a147-bd438f229aa8" />
