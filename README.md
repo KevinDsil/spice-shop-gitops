@@ -9,7 +9,22 @@ GitOps control repository managing Helm deployments, Argo CD synchronization, au
 - `policies/` — Kyverno validating policies (`require-memory-limit`, `no-privilege-escalation`, `shop-apps-non-root`).
 - `.github/workflows/` — Manifest validation and Checkov checks.
 
-> _Architecture diagram placeholder: add diagram once generated._
+```mermaid
+flowchart TB
+  GHCR["GHCR Images<br/>(SHA Tags)"] -->|"Automated PR"| Git["spice-shop-gitops<br/>(main)"]
+  Git --> Argo["Argo CD<br/>(Helm Sync)"]
+  SM["AWS Secrets Manager"] -->|"External Secrets Sync"| Apps
+
+  subgraph K8sCluster["Kubernetes (kind / Ephemeral EKS)"]
+    Guard["Kyverno Admission +<br/>NetworkPolicy"]
+    Apps["Spice Shop Pods<br/>(/healthz, /metrics)"]
+    Prom["Prometheus<br/>(PodMonitor)"]
+    Graf["Grafana +<br/>CheckoutErrors Alert"]
+
+    Argo --> Guard --> Apps
+    Apps --> Prom --> Graf
+  end
+```
 
 ## Key Engineering Highlights
 
@@ -32,4 +47,5 @@ GitOps control repository managing Helm deployments, Argo CD synchronization, au
 
 <img width="1557" height="816" alt="Pasted image (8)" src="https://github.com/user-attachments/assets/9233ec84-fd8b-4757-9874-f16bd7120369" />
 
-<img width="1556" height="660" alt="Pasted image (10)" src="https://github.com/user-attachments/assets/81825fcb-eba7-4f08-a147-bd438f229aa8" />
+<img width="1556" height="660" alt="Untitled Design" src="https://github.com/user-attachments/assets/0559ee84-bea1-42c7-882c-726f17b39cfd" />
+
