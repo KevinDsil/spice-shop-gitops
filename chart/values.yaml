@@ -1,6 +1,6 @@
 images:
-  services: ghcr.io/kevindsil/spice-shop-services:5f0af8cfa49bec7c32a1ed499a0bdf46f049c69b
-  web: ghcr.io/kevindsil/spice-shop-web:5f0af8cfa49bec7c32a1ed499a0bdf46f049c69b
+  services: ghcr.io/kevindsil/spice-shop-services:9beacaf5277f510aa7f8e657e0376415d6350994
+  web: ghcr.io/kevindsil/spice-shop-web:9beacaf5277f510aa7f8e657e0376415d6350994
 
 db:
   local: true
